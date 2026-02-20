@@ -3,8 +3,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include "../driver/LPM013M126A.h"
-#include "../event.h"
+#include "driver/LPM013M126A.h"
+#include "event.h"
 
 LOG_MODULE_REGISTER(modes, LOG_LEVEL_INF);
 

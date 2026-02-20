@@ -3,12 +3,12 @@
 #include <lvgl.h>
 #include <zephyr/logging/log.h>
 
-#include "../../hal/rtc.h"
-#include "../app.h"
-#include "../model.h"
-#include "../modes.h"
-#include "../ui/ui.h"
+#include "app.h"
+#include "app/model.h"
+#include "app/modes.h"
+#include "hal/rtc.h"
 #include "noti_screen.h"
+#include "ui/ui.h"
 
 LOG_MODULE_REGISTER(watchface_screen);
 
@@ -61,7 +61,7 @@ static void watchface_handle_battery(app_event_t* event) {
   uint8_t percent = value & 0xFF;
   bool is_charging = (value >> 8) & 0x01;
 
-  int battery_index = percent / 20;
+  int battery_index = (percent + 10) / 20;
   if (battery_index > 5) {
     battery_index = 5;
   }

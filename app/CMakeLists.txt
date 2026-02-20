@@ -8,9 +8,8 @@ project(hello_world)
 FILE(GLOB_RECURSE UI_Sources CONFIGURE_DEPENDS src/ui/*.c)
 
 include_directories(
-  /Users/phuc/Work/k_watch_fw/modules/lib/gui
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../modules/lib/gui
   src
-  src/hal
 )
 
 target_sources(app PRIVATE

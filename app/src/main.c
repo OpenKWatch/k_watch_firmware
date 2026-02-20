@@ -9,11 +9,11 @@
 #include <zephyr/sys/poweroff.h>
 
 #include "app.h"
-#include "ble.h"
-#include "buttons.h"
-#include "led.h"
-#include "power.h"
-#include "rtc.h"
+#include "hal/ble.h"
+#include "hal/buttons.h"
+#include "hal/led.h"
+#include "hal/power.h"
+#include "hal/rtc.h"
 
 LOG_MODULE_REGISTER(main);
 

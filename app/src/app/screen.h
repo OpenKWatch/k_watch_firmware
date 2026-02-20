@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#include "../event.h"
+#include "event.h"
 
 typedef struct screen {
   void (*init)(void);

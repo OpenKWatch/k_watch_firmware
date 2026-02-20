@@ -3,10 +3,10 @@
 #include <lvgl.h>
 #include <zephyr/logging/log.h>
 
-#include "../../hal/ancs_client.h"
-#include "../../ui/ui.h"
-#include "../app.h"
-#include "../model.h"
+#include "app.h"
+#include "app/model.h"
+#include "hal/ancs_client.h"
+#include "ui/ui.h"
 #include "watchface_screen.h"
 
 LOG_MODULE_DECLARE(ui_module);

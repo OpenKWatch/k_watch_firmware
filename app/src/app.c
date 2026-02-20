@@ -15,8 +15,8 @@
 #include "display/lv_display.h"
 #include "driver/LPM013M126A.h"
 #include "hal/ancs_client.h"
+#include "hal/rtc.h"
 #include "misc/lv_color.h"
-#include "rtc.h"
 #include "ui/ui.h"
 
 LOG_MODULE_REGISTER(ui_module, LOG_LEVEL_DBG);
