@@ -1,0 +1,9 @@
+CompileFlags:
+  Remove: [-mfp16-format=ieee, -fno-reorder-functions]
+
+Diagnostics:
+  ClangTidy:
+    # This enables the engine. It will automatically look 
+    # for your .clang-tidy file in the project root.
+    Add: ["*"]
+    

@@ -1,12 +1,10 @@
-#include "app.h"
-
 #include <lvgl.h>
-#include <stdint.h>
 #include <sys/_stdint.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/util.h>
 
+#include "app.h"
 #include "app/model.h"
 #include "app/modes.h"
 #include "app/screen.h"
@@ -15,7 +13,6 @@
 #include "display/lv_display.h"
 #include "driver/LPM013M126A.h"
 #include "hal/ancs_client.h"
-#include "hal/rtc.h"
 #include "misc/lv_color.h"
 #include "ui/ui.h"
 
