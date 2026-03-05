@@ -1,6 +1,8 @@
 # LVGL Image Conversion CMake Function
 # Converts image files to C source files using LVGL's LVGLImage.py script
 
+include_guard(GLOBAL)
+
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 # Function to convert an image file to LVGL C source
@@ -10,12 +12,13 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 #       [OUTPUT_NAME custom_name]
 #       [COLOR_FORMAT RGB565]
 #       [COMPRESS NONE|RLE|LZ4]
+#       [BACKGROUND 0xRRGGBB]
 #       [PREMULTIPLY]
 #       [RGB565_DITHER]
 #   )
 function(lvgl_add_image)
     set(options PREMULTIPLY RGB565_DITHER)
-    set(oneValueArgs IMAGE_FILE OUTPUT_NAME COLOR_FORMAT COMPRESS)
+    set(oneValueArgs IMAGE_FILE OUTPUT_NAME COLOR_FORMAT COMPRESS BACKGROUND)
     set(multiValueArgs)
     
     cmake_parse_arguments(ARG "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
@@ -43,11 +46,22 @@ function(lvgl_add_image)
     # Output C file in build directory
     set(OUTPUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/generated_images/${OUTPUT_BASE}.c")
     
-    # Path to LVGLImage.py script
-    set(LVGL_SCRIPT "/opt/nordic/ncs/v3.2.2/modules/lib/gui/lvgl/scripts/LVGLImage.py")
-    
-    if(NOT EXISTS "${LVGL_SCRIPT}")
-        message(FATAL_ERROR "LVGLImage.py script not found at: ${LVGL_SCRIPT}")
+    # Path to LVGLImage.py script (desktop + Zephyr compatible)
+    set(LVGL_SCRIPT_CANDIDATES
+        "${PROJECT_SOURCE_DIR}/lvgl/scripts/LVGLImage.py"
+        "${PROJECT_SOURCE_DIR}/../../modules/lib/gui/lvgl/scripts/LVGLImage.py"
+        "${ZEPHYR_BASE}/modules/lvgl/scripts/LVGLImage.py"
+    )
+    set(LVGL_SCRIPT "")
+    foreach(candidate IN LISTS LVGL_SCRIPT_CANDIDATES)
+        if(EXISTS "${candidate}")
+            set(LVGL_SCRIPT "${candidate}")
+            break()
+        endif()
+    endforeach()
+
+    if(NOT LVGL_SCRIPT)
+        message(FATAL_ERROR "LVGLImage.py script not found. Checked: ${LVGL_SCRIPT_CANDIDATES}")
     endif()
     
     # Build command arguments
@@ -68,6 +82,11 @@ function(lvgl_add_image)
     else()
         list(APPEND CMD_ARGS "--compress" "NONE")
     endif()
+
+    # Background color
+    if(ARG_BACKGROUND)
+        list(APPEND CMD_ARGS "--background" "${ARG_BACKGROUND}")
+    endif()
     
     # Optional flags
     if(ARG_PREMULTIPLY)
@@ -85,8 +104,6 @@ function(lvgl_add_image)
     
     # Input file (must be last)
     list(APPEND CMD_ARGS "${IMAGE_ABS}")
-
-    list(APPEND CMD_ARGS "--background" "0xffffff")
     
     # Create output directory
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated_images")
@@ -112,12 +129,13 @@ endfunction()
 #       IMAGES image1.png image2.png image3.png
 #       [COLOR_FORMAT RGB565]
 #       [COMPRESS NONE]
+#       [BACKGROUND 0xRRGGBB]
 #       [PREMULTIPLY]
 #       [RGB565_DITHER]
 #   )
 function(lvgl_add_images)
     set(options PREMULTIPLY RGB565_DITHER)
-    set(oneValueArgs COLOR_FORMAT COMPRESS)
+    set(oneValueArgs COLOR_FORMAT COMPRESS BACKGROUND)
     set(multiValueArgs IMAGES)
     
     cmake_parse_arguments(ARG "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
@@ -135,6 +153,10 @@ function(lvgl_add_images)
         
         if(ARG_COMPRESS)
             list(APPEND CALL_ARGS COMPRESS ${ARG_COMPRESS})
+        endif()
+
+        if(ARG_BACKGROUND)
+            list(APPEND CALL_ARGS BACKGROUND ${ARG_BACKGROUND})
         endif()
         
         if(ARG_PREMULTIPLY)

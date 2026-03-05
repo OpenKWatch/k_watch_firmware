@@ -1,10 +1,11 @@
+#include "app.h"
+
 #include <lvgl.h>
 #include <sys/_stdint.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/util.h>
 
-#include "app.h"
 #include "app/model.h"
 #include "app/modes.h"
 #include "app/screen.h"
@@ -88,18 +89,18 @@ int app_init(void) {
   lv_display_set_flush_cb(disp, ui_display_flush_cb);
   lv_display_set_buffers(disp, draw_buf_mem, NULL, UI_DRAW_BUF_BYTES, LV_DISPLAY_RENDER_MODE_FULL);
 
-  ui_init();
-  LOG_INF("UI init done");
+  // ui_init();
+  // LOG_INF("UI init done");
 
-  // Initialize screens
-  watchface_screen.init();
-  noti_screen.init();
+  // // Initialize screens
+  // watchface_screen.init();
+  // noti_screen.init();
 
-  // Initialize modes
-  modes_init();
+  // // Initialize modes
+  // modes_init();
 
-  // Load default screen
-  app_switch_screen(&watchface_screen);
+  // // Load default screen
+  // app_switch_screen(&watchface_screen);
 
   return 0;
 }

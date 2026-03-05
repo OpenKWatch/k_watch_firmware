@@ -1,0 +1,6 @@
+add_subdirectory(launcher)
+add_subdirectory(hello)
+add_subdirectory(notification)
+add_subdirectory(wf_manager)
+add_subdirectory(calendar)
+add_subdirectory(health)

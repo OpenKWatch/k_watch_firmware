@@ -1,6 +1,8 @@
 # LVGL Font Conversion CMake Function
 # Converts font files to C source files using lv_font_conv
 
+include_guard(GLOBAL)
+
 # Function to convert a font file to LVGL C source
 # Usage:
 #   lvgl_add_font(
@@ -193,3 +195,7 @@ function(lvgl_add_fonts)
     # Propagate sources to parent scope
     set(LVGL_FONT_SOURCES ${LVGL_FONT_SOURCES} PARENT_SCOPE)
 endfunction()
+
+
+set(VI_EN_CHAR_RANGE "0x20-0x7F,0x00A0-0x00FF,0x0100-0x017F,0x1EA0-0x1EF9")
+set(NUMBER_CHAR_RANGE "0x30-0x39,0x3A")
