@@ -6,14 +6,10 @@
 #include "watch/hal/logger.h"
 #include "watch/system/system.h"
 
-int main(void) {
+int main() {
   Log::set_default(Log::Level::kDebug);
   const auto logger = Log::make("APP");
   logger.info("Starting smartwatch runtime (Zephyr)");
-
-#if !IS_ENABLED(CONFIG_LV_Z_AUTO_INIT)
-  lv_init();
-#endif
 
   app_init();
   (void)System::Instance();

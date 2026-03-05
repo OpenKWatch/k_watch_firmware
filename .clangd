@@ -1,9 +1,32 @@
 CompileFlags:
   Remove: [-mfp16-format=ieee, -fno-reorder-functions]
+  Add:
+    [
+      "-isystem",
+      "/Users/phuc/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include",
+      "-isystem",
+      "/Users/phuc/zephyr-sdk-0.17.0/arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include-fixed",
+      "-isystem",
+      "/Users/phuc/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/sys-include",
+      "-isystem",
+      "/Users/phuc/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/include",
+      "-I/Users/phuc/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/include/c++/12.2.0",
+      "-I/Users/phuc/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/include",
+      "-I/Users/phuc/zephyr-sdk-0.17.0/arm-zephyr-eabi/arm-zephyr-eabi/include/c++/12.2.0/arm-zephyr-eabi",
+      "-Wno-vla-cxx-extension"
+    ]
 
 Diagnostics:
-  ClangTidy:
-    # This enables the engine. It will automatically look 
-    # for your .clang-tidy file in the project root.
-    Add: ["*"]
-    
+  Suppress:
+    - readability-identifier-length
+    - performance-no-int-to-ptr
+    - cppcoreguidelines-avoid-non-const-global-variables
+    - readability-simplify-boolean-expr
+    - cppcoreguidelines-avoid-do-while
+    - cppcoreguidelines-pro-type-vararg
+    - cppcoreguidelines-pro-type-cstyle-cast
+    - cppcoreguidelines-avoid-c-arrays
+    - cppcoreguidelines-pro-bounds-array-to-pointer-decay
+    - cppcoreguidelines-pro-bounds-pointer-arithmetic
+    - modernize-avoid-c-arrays
+    - modernize-use-trailing-return-type

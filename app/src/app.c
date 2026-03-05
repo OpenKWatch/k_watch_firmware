@@ -6,16 +6,9 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/util.h>
 
-#include "app/model.h"
-#include "app/modes.h"
-#include "app/screen.h"
-#include "app/screens/noti_screen.h"
-#include "app/screens/watchface_screen.h"
 #include "display/lv_display.h"
 #include "driver/LPM013M126A.h"
-#include "hal/ancs_client.h"
 #include "misc/lv_color.h"
-#include "ui/ui.h"
 
 LOG_MODULE_REGISTER(ui_module, LOG_LEVEL_DBG);
 
@@ -28,7 +21,6 @@ LOG_MODULE_REGISTER(ui_module, LOG_LEVEL_DBG);
 static uint8_t draw_buf_mem[UI_DRAW_BUF_BYTES] __aligned(16);
 
 static lv_display_t* disp;
-static screen_t* current_screen = NULL;
 
 static uint8_t rgb565_to_lcd4(uint16_t rgb565) {
   uint8_t r5 = (rgb565 >> 11) & 0x1F;
@@ -52,16 +44,6 @@ static void ui_display_flush_cb(lv_display_t* display, const lv_area_t* area, ui
   LOG_DBG("Flushed area x1:%d y1:%d x2:%d y2:%d", area->x1, area->y1, area->x2, area->y2);
   cmlcd_refresh();
   lv_display_flush_ready(display);
-}
-
-void app_switch_screen(screen_t* screen) {
-  if (screen == NULL || screen == current_screen) {
-    return;
-  }
-  current_screen = screen;
-  if (current_screen->load) {
-    current_screen->load();
-  }
 }
 
 int app_init(void) {
@@ -89,50 +71,14 @@ int app_init(void) {
   lv_display_set_flush_cb(disp, ui_display_flush_cb);
   lv_display_set_buffers(disp, draw_buf_mem, NULL, UI_DRAW_BUF_BYTES, LV_DISPLAY_RENDER_MODE_FULL);
 
-  // ui_init();
-  // LOG_INF("UI init done");
-
-  // // Initialize screens
-  // watchface_screen.init();
-  // noti_screen.init();
-
-  // // Initialize modes
-  // modes_init();
-
-  // // Load default screen
-  // app_switch_screen(&watchface_screen);
+  lv_indev_t* indev = lv_indev_get_next(NULL);
+  int indev_count = 0;
+  while (indev != NULL) {
+    lv_indev_set_display(indev, disp);
+    indev_count++;
+    indev = lv_indev_get_next(indev);
+  }
+  LOG_INF("Rebound %d LVGL input device(s) to display %p", indev_count, disp);
 
   return 0;
-}
-
-// No message queue or posting logic here anymore
-
-uint32_t app_task_handler(void) {
-  uint32_t sleep = 1;
-  while (1) {
-    app_event_t event;
-    while (event_get(&event, K_MSEC(sleep)) == 0) {
-      LOG_INF("Handling event type: %u", event.type);
-      if (event.type == APP_EVENT_BLE_ANCS) {
-        // App handles notification management first
-        if (event.ptr) {
-          model_add_notification((ancs_noti_info_t*)event.ptr);
-          k_free(event.ptr);
-          model_dump_notifications();
-        }
-      } else if (event.type == APP_EVENT_BUTTON) {
-        modes_activity_detected();
-      } else if (event.type == APP_EVENT_MODE_TIMEOUT) {
-        modes_handle_timeout();
-      }
-
-      if (current_screen && current_screen->handle_event) {
-        current_screen->handle_event(&event);
-      }
-    }
-    sleep = lv_timer_handler();
-    if (sleep > 1000) {
-      sleep = 1000;
-    }
-  }
 }

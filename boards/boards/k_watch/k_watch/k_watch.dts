@@ -3,6 +3,8 @@
 #include "k_watch-pinctrl.dtsi"
 #include <zephyr/dt-bindings/led/led.h>
 #include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <zephyr/dt-bindings/lvgl/lvgl.h>
 #include <zephyr/dt-bindings/pwm/pwm.h>
 
 / {
@@ -60,35 +62,40 @@
 };
 
 / {
-	buttons {
+	buttons: buttons {
 		compatible = "gpio-keys";
 		button0: button_0 {
 			gpios = <&gpio0 31 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			zephyr,code = <INPUT_KEY_UP>;
 			label = "Button 0";
 		};
 		button1: button_1 {
 			gpios = <&gpio1 10 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			zephyr,code = <INPUT_KEY_ENTER>;
 			label = "Button 1";
 		};
 		button2: button_2 {
 			gpios = <&gpio1 12 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			zephyr,code = <INPUT_KEY_DOWN>;
 			label = "Button 2";
 		};
 		button3: button_3 {
 			gpios = <&gpio1 02 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			zephyr,code = <INPUT_KEY_ESC>;
 			label = "Button 3";
 		};
 	};
 
-	aliases {
-		sw0 = &button0;
-		sw1 = &button1;
-		sw2 = &button2;
-		sw3 = &button3;
-	};
-
 	chosen {
 		zephyr,display = &dummy_dc;
+	};
+
+	lv_keypad {
+		status = "okay";
+		compatible = "zephyr,lvgl-keypad-input";
+		input = <&buttons>;
+		input-codes = <INPUT_KEY_UP INPUT_KEY_ENTER INPUT_KEY_DOWN INPUT_KEY_ESC>;
+		lvgl-codes = <LV_KEY_UP LV_KEY_ENTER LV_KEY_DOWN LV_KEY_ESC>;
 	};
 
 	dummy_dc: dummy_dc {

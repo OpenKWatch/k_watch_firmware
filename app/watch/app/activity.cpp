@@ -19,30 +19,43 @@ void Activity::OnCreate() {
   lv_obj_add_flag(root_, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_add_flag(root_, LV_OBJ_FLAG_CLICK_FOCUSABLE);
   lv_obj_add_event_cb(root_, OnSystemKeyEvent, LV_EVENT_KEY, this);
+  logger.debug("Activity %u root=%p key-cb registered", activity_id_, root_);
 
   lv_group_t *group = lv_group_get_default();
   if (group) {
     lv_group_add_obj(group, root_);
     lv_group_focus_obj(root_);
+    logger.debug("Activity %u added to group=%p focused=%p", activity_id_, group, lv_group_get_focused(group));
+  } else {
+    logger.warn("Activity %u has no default LVGL group", activity_id_);
   }
 
   OnCreateUI(root_);
 }
 
 void Activity::OnSystemKeyEvent(lv_event_t *e) {
+  const auto logger = Log::make("Activity");
   auto *activity = static_cast<Activity *>(lv_event_get_user_data(e));
   if (activity == nullptr) {
+    logger.warn("OnSystemKeyEvent: user_data is null");
     return;
   }
 
-  activity->HandleSystemKey(lv_event_get_key(e));
+  const uint32_t key = lv_event_get_key(e);
+  logger.debug("OnSystemKeyEvent: activity=%p key=0x%x", activity, key);
+  activity->HandleSystemKey(key);
 }
 
 void Activity::HandleSystemKey(uint32_t key) {
+  const auto logger = Log::make("Activity");
+  logger.debug("Activity %u HandleSystemKey key=0x%x", activity_id_, key);
+
   if (key != LV_KEY_ESC || !ShouldHandleEscAsBack()) {
+    logger.debug("Activity %u key ignored (not ESC/back)", activity_id_);
     return;
   }
 
+  logger.info("Activity %u handling ESC as back", activity_id_);
   System::Instance().activity_manager()->PopActivity();
 }
 
