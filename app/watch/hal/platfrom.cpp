@@ -18,27 +18,7 @@ extern "C" {
 
 namespace {
 const auto logger = Log::make("Platfrom");
-constexpr size_t kPlatformEventQueueSize = 16;
 constexpr size_t kMaxNotifications = 20;
-
-K_MSGQ_DEFINE(platform_msgq, sizeof(app_event_t), kPlatformEventQueueSize, 4);
-
-void free_event_payload_if_needed(const app_event_t& event) {
-  if (event.ptr == nullptr) {
-    return;
-  }
-
-  if (event.type == APP_EVENT_BLE_ANCS) {
-    ancs_noti_info_t* info = static_cast<ancs_noti_info_t*>(event.ptr);
-    ancs_noti_info_free(info);
-    k_free(info);
-    return;
-  }
-
-  if (event.type == APP_EVENT_BLE_CTS) {
-    k_free(event.ptr);
-  }
-}
 
 bool rtc_time_to_cached_tm(struct tm* out_time) {
   struct rtc_time rtc_now = {0};
@@ -96,16 +76,8 @@ int Platfrom::init_hal() {
 }
 
 void Platfrom::process_events() {
-  app_event_t lower_event = {};
-  while (event_get(&lower_event, K_NO_WAIT) == 0) {
-    if (k_msgq_put(&platform_msgq, &lower_event, K_NO_WAIT) != 0) {
-      logger.warn("platform_msgq full, dropping event type: %u", lower_event.type);
-      free_event_payload_if_needed(lower_event);
-    }
-  }
-
   app_event_t event = {};
-  while (k_msgq_get(&platform_msgq, &event, K_NO_WAIT) == 0) {
+  while (event_get(&event, K_NO_WAIT) == 0) {
     switch (event.type) {
       case APP_EVENT_RTC_ALARM:
         if (!increment_cached_time_by_minute()) {
@@ -114,23 +86,30 @@ void Platfrom::process_events() {
         break;
 
       case APP_EVENT_BLE_ANCS: {
-        ancs_noti_info_t* info = static_cast<ancs_noti_info_t*>(event.ptr);
+        auto* info = static_cast<ancs_noti_info_t*>(event.ptr);
         if (info != nullptr) {
+          logger.info("Received ANCS notification: app=%s, title=%s, message=%s", info->app ? info->app : "",
+                      info->title ? info->title : "", info->message ? info->message : "");
           Notification noti = {
               .app = info->app ? info->app : "",
               .title = info->title ? info->title : "",
               .message = info->message ? info->message : "",
           };
-          notifications_.push_back(std::move(noti));
+          notifications_.insert(notifications_.begin(), std::move(noti));
           if (notifications_.size() > kMaxNotifications) {
-            notifications_.erase(notifications_.begin());
+            notifications_.pop_back();
           }
+
+          logger.info("Current notifications count: %zu", notifications_.size());
+        } else {
+          logger.warn("Received ANCS event with null payload");
         }
+        ancs_noti_info_free(info);
         break;
       }
 
       case APP_EVENT_BLE_CTS: {
-        struct rtc_time* new_time = static_cast<struct rtc_time*>(event.ptr);
+        auto* new_time = static_cast<struct rtc_time*>(event.ptr);
         if (new_time != nullptr) {
           int ret = rtc_time_set(new_time);
           if (ret < 0) {
@@ -139,6 +118,7 @@ void Platfrom::process_events() {
             cached_time_ = *rtc_time_to_tm(new_time);
           }
         }
+        k_free(new_time);
         break;
       }
 
@@ -151,8 +131,6 @@ void Platfrom::process_events() {
         logger.warn("Unhandled event type: %u", event.type);
         break;
     }
-
-    free_event_payload_if_needed(event);
   }
 }
 
