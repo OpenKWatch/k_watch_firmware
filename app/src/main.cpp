@@ -20,13 +20,10 @@ int main() {
   (void)System::Instance();
 
   while (true) {
-    Platfrom::Instance().process_events();
     uint32_t sleep_ms = lv_timer_handler();
+    // sleep here
+    Platfrom::Instance().process_events(sleep_ms);
     System::Instance().UpdateAmbientMode();
-    if (sleep_ms == LV_NO_TIMER_READY || sleep_ms > 1000U) {
-      sleep_ms = 5U;
-    }
-    k_msleep(sleep_ms);
   }
 
   return 0;

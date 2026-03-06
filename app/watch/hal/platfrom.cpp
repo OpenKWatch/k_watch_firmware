@@ -75,9 +75,9 @@ int Platfrom::init_hal() {
   return 0;
 }
 
-void Platfrom::process_events() {
+void Platfrom::process_events(uint32_t timeout_ms) {
   app_event_t event = {};
-  while (event_get(&event, K_NO_WAIT) == 0) {
+  while (event_get(&event, K_MSEC(timeout_ms)) == 0) {
     switch (event.type) {
       case APP_EVENT_RTC_ALARM:
         if (!increment_cached_time_by_minute()) {
@@ -150,28 +150,12 @@ bool Platfrom::is_charging() const { return is_charging_; }
 const std::vector<Platfrom::Notification>& Platfrom::get_notifications() const { return notifications_; }
 
 bool Platfrom::increment_cached_time_by_minute() {
-  struct tm normalized = cached_time_;
-  normalized.tm_isdst = -1;
-  time_t base = mktime(&normalized);
-  if (base == static_cast<time_t>(-1)) {
-    if (!rtc_time_to_cached_tm(&cached_time_)) {
-      logger.warn("Failed to read RTC after cached-time normalize error");
-      return false;
-    }
-    normalized = cached_time_;
-    normalized.tm_isdst = -1;
-    base = mktime(&normalized);
-    if (base == static_cast<time_t>(-1)) {
-      return false;
-    }
+  if (cached_time_.tm_min == 59) {
+    struct rtc_time time = {0};
+    rtc_time_get(&time);
+    cached_time_ = *rtc_time_to_tm(&time);
+  } else {
+    cached_time_.tm_min += 1;
   }
-
-  const time_t minute_later = base + 60;
-  struct tm* updated = localtime(&minute_later);
-  if (updated == nullptr) {
-    return false;
-  }
-
-  cached_time_ = *updated;
   return true;
 }

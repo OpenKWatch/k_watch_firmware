@@ -5,6 +5,7 @@
 #include "watch/hal/logger.h"
 #include "watch/hal/platfrom.h"
 #include "watch/ui/color.h"
+#include "widgets/label/lv_label.h"
 
 extern "C" {
 extern const lv_font_t road_rage_30;
@@ -94,10 +95,7 @@ void DigitalWatchface::UpdateDisplay() {
     const uint8_t battery_percent = Platfrom::Instance().get_battery_percent();
     const bool is_charging = Platfrom::Instance().is_charging();
     lv_image_set_src(battery_icon_, battery_icon_by_percent(battery_percent, is_charging));
-  }
-
-  if (battery_label_) {
-    lv_label_set_text(battery_label_, "90%");
+    lv_label_set_text_fmt(battery_label_, "%d%%", battery_percent);
     lv_obj_align_to(battery_label_, battery_icon_, LV_ALIGN_OUT_LEFT_MID, -4, 0);
   }
 }

@@ -16,7 +16,7 @@ class Platfrom {
   static Platfrom& Instance();
 
   int init_hal();
-  void process_events();
+  void process_events(uint32_t timeout_ms);
   bool get_current_time(struct tm* out_time) const;
   uint8_t get_battery_percent() const;
   bool is_charging() const;
