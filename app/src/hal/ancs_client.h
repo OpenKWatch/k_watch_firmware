@@ -20,6 +20,7 @@ typedef struct {
 } ancs_noti_info_t;
 
 void ancs_noti_info_free(ancs_noti_info_t* noti);
+ancs_noti_info_t* ancs_noti_latest_clone(void);
 
 int ancs_client_init(void);
 

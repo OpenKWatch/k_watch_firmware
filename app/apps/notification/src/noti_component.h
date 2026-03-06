@@ -2,13 +2,11 @@
 
 #include <memory>
 
-#include "watch/ui/component.h"
+#include "watch/ui/list_item.h"
 
-class NotiComponent : public Component {
+class NotiComponent : public ListItem {
  public:
   NotiComponent(Component *parent, const char *app_label, const char *preview_text);
-  void set_hightlight(bool enabled);
-  void SetHighlighted(bool enabled) override;
 
   static std::unique_ptr<NotiComponent> Create(Component *parent, const char *app_label, const char *preview_text);
 };

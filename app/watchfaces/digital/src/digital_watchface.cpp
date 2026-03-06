@@ -3,7 +3,7 @@
 #include "lvgl/lvgl.h"
 #include "src/misc/lv_color.h"
 #include "watch/hal/logger.h"
-#include "watch/hal/sim.h"
+#include "watch/hal/platfrom.h"
 
 extern "C" {
 extern const lv_font_t road_rage_30;
@@ -40,8 +40,8 @@ void DigitalWatchface::Render(lv_obj_t *root) {
 void DigitalWatchface::UpdateDisplay() {
   if (!time_label_) return;
 
-  struct tm timeinfo {};
-  if (!hal_local_time(&timeinfo)) {
+  struct tm timeinfo{};
+  if (!Platfrom::Instance().get_time(&timeinfo)) {
     logger.warn("Unable to get local time from HAL");
     return;
   }

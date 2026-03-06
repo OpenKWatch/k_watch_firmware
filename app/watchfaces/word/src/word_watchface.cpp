@@ -4,7 +4,7 @@
 
 #include "lvgl/lvgl.h"
 #include "watch/hal/logger.h"
-#include "watch/hal/sim.h"
+#include "watch/hal/platfrom.h"
 
 namespace {
 const auto logger = Log::make("WordWatchface");
@@ -88,8 +88,8 @@ void WordWatchface::UpdateDisplay() {
     return;
   }
 
-  struct tm timeinfo {};
-  if (!hal_local_time(&timeinfo)) {
+  struct tm timeinfo{};
+  if (!Platfrom::Instance().get_time(&timeinfo)) {
     logger.warn("Unable to get local time from HAL");
     return;
   }

@@ -1,16 +1,22 @@
 #include "app_component.h"
 
 #include "watch/ui/label.h"
-#include "watch/ui/row_layout.h"
 
 namespace {
 constexpr lv_coord_t kIconSize = 32;
 }
 
-AppComponent::AppComponent(Component *parent, const void *icon_src, const char *app_label) : Component(nullptr) {
-  auto row = RowLayout::Create(parent);
-  object_ = row->object();
+AppComponent::AppComponent(Component *parent, const void *icon_src, const char *app_label)
+    : ListItem(lv_obj_create(parent->object())) {
+  lv_obj_set_width(object_, LV_PCT(100));
+  lv_obj_set_height(object_, LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(object_, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(object_, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_all(object_, 4, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(object_, 6, LV_PART_MAIN);
+  lv_obj_set_style_border_width(object_, 0, LV_PART_MAIN);
+  lv_obj_set_style_shadow_width(object_, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(object_, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_t *icon = lv_image_create(object_);
   lv_image_set_src(icon, icon_src);
@@ -26,19 +32,6 @@ AppComponent::AppComponent(Component *parent, const void *icon_src, const char *
   }
 
   Label::Create(this, app_label);
-
-  set_hightlight(false);
-}
-
-void AppComponent::set_hightlight(bool enabled) { SetHighlighted(enabled); }
-
-void AppComponent::SetHighlighted(bool enabled) {
-  if (enabled) {
-    lv_obj_set_style_bg_opa(object_, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_bg_color(object_, lv_palette_main(LV_PALETTE_BLUE), LV_PART_MAIN);
-  } else {
-    lv_obj_set_style_bg_opa(object_, LV_OPA_TRANSP, LV_PART_MAIN);
-  }
 }
 
 std::unique_ptr<AppComponent> AppComponent::Create(Component *parent, const void *icon_src, const char *app_label) {

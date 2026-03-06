@@ -4,12 +4,12 @@
 
 #include "lvgl/lvgl.h"
 #include "watch/hal/logger.h"
-#include "watch/hal/sim.h"
+#include "watch/hal/platfrom.h"
 
 namespace {
 constexpr double kPi = 3.14159265358979323846;
 const auto logger = Log::make("AnalogWatchface");
-} // namespace
+}  // namespace
 
 AnalogWatchface::AnalogWatchface() = default;
 AnalogWatchface::~AnalogWatchface() = default;
@@ -54,8 +54,7 @@ void AnalogWatchface::Render(lv_obj_t *root) {
   UpdateDisplay();
 }
 
-void AnalogWatchface::SetHandPoints(lv_point_precise_t points[2], double angle_radian,
-                                    lv_coord_t length) {
+void AnalogWatchface::SetHandPoints(lv_point_precise_t points[2], double angle_radian, lv_coord_t length) {
   points[0].x = kCenter;
   points[0].y = kCenter;
   points[1].x = static_cast<lv_value_precise_t>(kCenter + std::sin(angle_radian) * length);
@@ -67,20 +66,17 @@ void AnalogWatchface::UpdateDisplay() {
     return;
   }
 
-  struct tm timeinfo {};
-  if (!hal_local_time(&timeinfo)) {
+  struct tm timeinfo{};
+  if (!Platfrom::Instance().get_time(&timeinfo)) {
     logger.warn("Unable to get local time from HAL");
     return;
   }
 
   const double second_angle = 2.0 * kPi * (static_cast<double>(timeinfo.tm_sec) / 60.0);
   const double minute_angle =
-      2.0 * kPi *
-      ((static_cast<double>(timeinfo.tm_min) + static_cast<double>(timeinfo.tm_sec) / 60.0) / 60.0);
+      2.0 * kPi * ((static_cast<double>(timeinfo.tm_min) + static_cast<double>(timeinfo.tm_sec) / 60.0) / 60.0);
   const double hour_angle =
-      2.0 * kPi *
-      ((static_cast<double>(timeinfo.tm_hour % 12) + static_cast<double>(timeinfo.tm_min) / 60.0) /
-       12.0);
+      2.0 * kPi * ((static_cast<double>(timeinfo.tm_hour % 12) + static_cast<double>(timeinfo.tm_min) / 60.0) / 12.0);
 
   SetHandPoints(hour_points_, hour_angle, kDialSize * 28 / 100);
   SetHandPoints(minute_points_, minute_angle, kDialSize * 38 / 100);

@@ -10,7 +10,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include "event.h"
+#include "rtc.h"
 
 LOG_MODULE_REGISTER(app_cts_client);
 
@@ -49,21 +49,13 @@ static void apply_current_time(const struct bt_cts_current_time* current_time) {
     return;
   }
 
-  struct rtc_time* time_ptr = k_malloc(sizeof(struct rtc_time));
-  if (!time_ptr) {
-    LOG_ERR("Failed to allocate memory for CTS time");
+  int ret = rtc_time_set(&rtc);
+  if (ret < 0) {
+    LOG_ERR("Failed to apply CTS time to RTC: %d", ret);
     return;
   }
-  *time_ptr = rtc;
 
-  app_event_t event = {
-      .type = APP_EVENT_BLE_CTS,
-      .ptr = time_ptr,
-      .len = sizeof(struct rtc_time),
-  };
-  event_post(&event);
-
-  LOG_INF("CTS event posted");
+  LOG_INF("CTS time applied to RTC");
 }
 
 static void notify_current_time_cb(struct bt_cts_client* cts, struct bt_cts_current_time* current_time) {

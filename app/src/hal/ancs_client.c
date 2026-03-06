@@ -9,6 +9,7 @@
 #include <bluetooth/gatt_dm.h>
 #include <bluetooth/services/gattp.h>
 #include <stdint.h>
+#include <string.h>
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
@@ -46,6 +47,42 @@ typedef struct {
 } ancs_attr_buffers_t;
 
 static ancs_attr_buffers_t attr_bufs;
+static K_MUTEX_DEFINE(latest_noti_lock);
+static ancs_noti_info_t latest_noti_info;
+
+static char* clone_string(const char* src) {
+  if (src == NULL) {
+    return NULL;
+  }
+
+  size_t len = strlen(src);
+  char* dst = k_malloc(len + 1);
+  if (dst == NULL) {
+    return NULL;
+  }
+
+  memcpy(dst, src, len + 1);
+  return dst;
+}
+
+static void ancs_noti_info_clear(ancs_noti_info_t* noti) {
+  if (noti == NULL) {
+    return;
+  }
+
+  if (noti->title != NULL) {
+    k_free(noti->title);
+    noti->title = NULL;
+  }
+  if (noti->message != NULL) {
+    k_free(noti->message);
+    noti->message = NULL;
+  }
+  if (noti->app != NULL) {
+    k_free(noti->app);
+    noti->app = NULL;
+  }
+}
 
 /* String literals for the iOS notification categories. */
 static const char* lit_catid[BT_ANCS_CATEGORY_ID_COUNT] = {
@@ -297,6 +334,34 @@ void ancs_noti_info_free(ancs_noti_info_t* noti) {
   k_free(noti);
 }
 
+ancs_noti_info_t* ancs_noti_latest_clone(void) {
+  ancs_noti_info_t* out = k_malloc(sizeof(ancs_noti_info_t));
+  if (out == NULL) {
+    return NULL;
+  }
+
+  memset(out, 0, sizeof(*out));
+
+  k_mutex_lock(&latest_noti_lock, K_FOREVER);
+  if (latest_noti_info.app == NULL || latest_noti_info.title == NULL || latest_noti_info.message == NULL) {
+    k_mutex_unlock(&latest_noti_lock);
+    k_free(out);
+    return NULL;
+  }
+
+  out->app = clone_string(latest_noti_info.app);
+  out->title = clone_string(latest_noti_info.title);
+  out->message = clone_string(latest_noti_info.message);
+  k_mutex_unlock(&latest_noti_lock);
+
+  if (out->app == NULL || out->title == NULL || out->message == NULL) {
+    ancs_noti_info_free(out);
+    return NULL;
+  }
+
+  return out;
+}
+
 static void bt_ancs_data_source_handler(struct bt_ancs_client* ancs_c, const struct bt_ancs_attr_response* response) {
   static ancs_noti_info_t noti_info;
   switch (response->command_id) {
@@ -333,6 +398,13 @@ static void bt_ancs_data_source_handler(struct bt_ancs_client* ancs_c, const str
 
       // Post event after all three important fields are received
       if (noti_info.title && noti_info.message && noti_info.app) {
+        k_mutex_lock(&latest_noti_lock, K_FOREVER);
+        ancs_noti_info_clear(&latest_noti_info);
+        latest_noti_info.app = clone_string(noti_info.app);
+        latest_noti_info.title = clone_string(noti_info.title);
+        latest_noti_info.message = clone_string(noti_info.message);
+        k_mutex_unlock(&latest_noti_lock);
+
         ancs_noti_info_t* info_ptr = k_malloc(sizeof(ancs_noti_info_t));
         if (info_ptr) {
           *info_ptr = noti_info;
