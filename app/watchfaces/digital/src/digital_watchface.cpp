@@ -4,6 +4,7 @@
 #include "src/misc/lv_color.h"
 #include "watch/hal/logger.h"
 #include "watch/hal/platfrom.h"
+#include "watch/ui/color.h"
 
 extern "C" {
 extern const lv_font_t road_rage_30;
@@ -19,6 +20,28 @@ DigitalWatchface::~DigitalWatchface() = default;
 
 static const auto logger = Log::make("DigitalWatchface");
 
+LV_IMAGE_DECLARE(digital_battery_1_icon);
+LV_IMAGE_DECLARE(digital_battery_2_icon);
+LV_IMAGE_DECLARE(digital_battery_3_icon);
+LV_IMAGE_DECLARE(digital_battery_4_icon);
+
+namespace {
+const void* battery_icon_by_percent(uint8_t percent, bool is_charging) {
+  (void)is_charging;
+
+  if (percent <= 25) {
+    return &digital_battery_1_icon;
+  }
+  if (percent <= 50) {
+    return &digital_battery_2_icon;
+  }
+  if (percent <= 75) {
+    return &digital_battery_3_icon;
+  }
+  return &digital_battery_4_icon;
+}
+}  // namespace
+
 void DigitalWatchface::Render(lv_obj_t* root) {
   lv_obj_set_style_pad_all(root, 0, LV_PART_MAIN);
   lv_obj_set_style_bg_color(root, lv_color_white(), LV_PART_MAIN);
@@ -28,11 +51,22 @@ void DigitalWatchface::Render(lv_obj_t* root) {
 
   time_label_ = lv_label_create(root);
   lv_obj_set_style_text_font(time_label_, &thu_phap_dai_tu_64, LV_PART_MAIN);
+  lv_obj_set_style_text_color(time_label_, kRed, LV_PART_MAIN);
   lv_label_set_text(time_label_, "00:00");
 
   date_label_ = lv_label_create(root);
   lv_obj_set_style_text_font(date_label_, &roboto_condensed_20, LV_PART_MAIN);
   lv_label_set_text(date_label_, "Mon, Jan 1");
+
+  battery_icon_ = lv_image_create(root);
+  lv_obj_add_flag(battery_icon_, LV_OBJ_FLAG_IGNORE_LAYOUT);
+  lv_obj_align(battery_icon_, LV_ALIGN_TOP_RIGHT, -6, 6);
+
+  battery_label_ = lv_label_create(root);
+  lv_obj_add_flag(battery_label_, LV_OBJ_FLAG_IGNORE_LAYOUT);
+  lv_obj_set_style_text_font(battery_label_, LV_FONT_DEFAULT, LV_PART_MAIN);
+  lv_label_set_text(battery_label_, "90%");
+  lv_obj_align_to(battery_label_, battery_icon_, LV_ALIGN_OUT_LEFT_MID, -4, 0);
 
   UpdateDisplay();
 }
@@ -55,6 +89,17 @@ void DigitalWatchface::UpdateDisplay() {
     strftime(date_buf, sizeof(date_buf), "%a, %b %d", &timeinfo);
     lv_label_set_text(date_label_, date_buf);
   }
+
+  if (battery_icon_) {
+    const uint8_t battery_percent = Platfrom::Instance().get_battery_percent();
+    const bool is_charging = Platfrom::Instance().is_charging();
+    lv_image_set_src(battery_icon_, battery_icon_by_percent(battery_percent, is_charging));
+  }
+
+  if (battery_label_) {
+    lv_label_set_text(battery_label_, "90%");
+    lv_obj_align_to(battery_label_, battery_icon_, LV_ALIGN_OUT_LEFT_MID, -4, 0);
+  }
 }
 
 void DigitalWatchface::Update() { UpdateDisplay(); }
@@ -62,6 +107,8 @@ void DigitalWatchface::Update() { UpdateDisplay(); }
 void DigitalWatchface::Unload() {
   time_label_ = nullptr;
   date_label_ = nullptr;
+  battery_icon_ = nullptr;
+  battery_label_ = nullptr;
 }
 
 const char* DigitalWatchface::GetName() const { return "Digital"; }

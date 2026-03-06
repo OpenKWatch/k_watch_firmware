@@ -4,6 +4,7 @@
 #include <ctime>
 
 #include "watch/hal/platfrom.h"
+#include "watch/ui/title_screen.h"
 
 namespace {
 constexpr std::array<const char*, 12> kMonthNames = {
@@ -48,6 +49,18 @@ int FirstWeekdayOfMonth(int year, int month_index) {
 CalendarActivity::CalendarActivity() : Activity(kActivityId) {}
 
 void CalendarActivity::OnCreateUI(lv_obj_t* root) {
+  TitleScreen screen(root, "Calendar", [](Component* parent) -> std::unique_ptr<Component> {
+    lv_obj_t* content = lv_obj_create(parent->object());
+    lv_obj_set_size(content, lv_pct(100), lv_pct(100));
+    lv_obj_set_style_pad_all(content, 0, LV_PART_MAIN);
+    lv_obj_set_style_border_width(content, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(content, 0, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(content, LV_OPA_TRANSP, LV_PART_MAIN);
+    return std::make_unique<Component>(content);
+  });
+
+  lv_obj_t* content_root = screen.content()->object();
+
   std::tm local_tm = {};
   if (!Platfrom::Instance().get_current_time(&local_tm)) {
     std::time_t now = std::time(nullptr);
@@ -61,19 +74,19 @@ void CalendarActivity::OnCreateUI(lv_obj_t* root) {
   const int days_in_month = DaysInMonth(year, month_index);
   const int weeks = (first_weekday + days_in_month + 6) / 7;
 
-  lv_obj_clear_flag(root, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_scrollbar_mode(root, LV_SCROLLBAR_MODE_OFF);
-  lv_obj_set_layout(root, LV_LAYOUT_FLEX);
-  lv_obj_set_flex_flow(root, LV_FLEX_FLOW_COLUMN);
-  lv_obj_set_flex_align(root, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-  lv_obj_set_style_pad_all(root, 4, LV_PART_MAIN);
-  lv_obj_set_style_pad_row(root, 4, LV_PART_MAIN);
-  lv_obj_update_layout(root);
+  lv_obj_clear_flag(content_root, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollbar_mode(content_root, LV_SCROLLBAR_MODE_OFF);
+  lv_obj_set_layout(content_root, LV_LAYOUT_FLEX);
+  lv_obj_set_flex_flow(content_root, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_flex_align(content_root, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+  lv_obj_set_style_pad_all(content_root, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_row(content_root, 4, LV_PART_MAIN);
+  lv_obj_update_layout(content_root);
 
-  lv_coord_t root_width = lv_obj_get_width(root);
-  lv_coord_t root_height = lv_obj_get_height(root);
+  lv_coord_t root_width = lv_obj_get_width(content_root);
+  lv_coord_t root_height = lv_obj_get_height(content_root);
   if (root_width <= 0 || root_height <= 0) {
-    lv_display_t* display = lv_obj_get_display(root);
+    lv_display_t* display = lv_obj_get_display(content_root);
     if (display != nullptr) {
       root_width = lv_display_get_horizontal_resolution(display);
       root_height = lv_display_get_vertical_resolution(display);
@@ -83,17 +96,19 @@ void CalendarActivity::OnCreateUI(lv_obj_t* root) {
   const lv_coord_t content_height = LV_MAX(1, root_height - 8);
   const lv_coord_t weekday_gap = 0;
   const lv_coord_t day_gap = 2;
-  const lv_coord_t title_height = 24;
+  const lv_coord_t month_title_height = 20;
   const lv_coord_t weekday_row_height = 20;
-  const lv_coord_t day_grid_height = LV_MAX(14, content_height - title_height - weekday_row_height - 8);
+  const lv_coord_t day_grid_height = LV_MAX(14, content_height - month_title_height - weekday_row_height - 8);
   const lv_coord_t day_cell_height = LV_MAX(14, (day_grid_height - ((weeks - 1) * day_gap)) / weeks);
 
-  lv_obj_t* title = lv_label_create(root);
-  lv_label_set_text_fmt(title, "%s %d", kMonthNames[month_index], year);
-  lv_obj_set_style_text_font(title, LV_FONT_DEFAULT, LV_PART_MAIN);
-  lv_obj_set_height(title, title_height);
+  lv_obj_t* month_title = lv_label_create(content_root);
+  lv_label_set_text_fmt(month_title, "%s %d", kMonthNames[month_index], year);
+  lv_obj_set_style_text_font(month_title, LV_FONT_DEFAULT, LV_PART_MAIN);
+  lv_obj_set_style_text_align(month_title, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+  lv_obj_set_width(month_title, lv_pct(100));
+  lv_obj_set_height(month_title, month_title_height);
 
-  lv_obj_t* weekday_row = lv_obj_create(root);
+  lv_obj_t* weekday_row = lv_obj_create(content_root);
   lv_obj_remove_style_all(weekday_row);
   lv_obj_set_size(weekday_row, lv_pct(100), weekday_row_height);
   lv_obj_set_layout(weekday_row, LV_LAYOUT_GRID);
@@ -111,7 +126,7 @@ void CalendarActivity::OnCreateUI(lv_obj_t* root) {
     lv_obj_set_grid_cell(label, LV_GRID_ALIGN_STRETCH, static_cast<lv_coord_t>(i), 1, LV_GRID_ALIGN_CENTER, 0, 1);
   }
 
-  lv_obj_t* day_grid = lv_obj_create(root);
+  lv_obj_t* day_grid = lv_obj_create(content_root);
   lv_obj_remove_style_all(day_grid);
   lv_obj_set_size(day_grid, lv_pct(100), day_grid_height);
   lv_obj_set_layout(day_grid, LV_LAYOUT_GRID);

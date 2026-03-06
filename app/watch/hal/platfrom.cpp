@@ -143,6 +143,10 @@ bool Platfrom::get_current_time(struct tm* out_time) const {
   return true;
 }
 
+uint8_t Platfrom::get_battery_percent() const { return battery_percent_; }
+
+bool Platfrom::is_charging() const { return is_charging_; }
+
 const std::vector<Platfrom::Notification>& Platfrom::get_notifications() const { return notifications_; }
 
 bool Platfrom::increment_cached_time_by_minute() {

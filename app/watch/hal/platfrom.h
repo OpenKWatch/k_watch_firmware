@@ -18,6 +18,8 @@ class Platfrom {
   int init_hal();
   void process_events();
   bool get_current_time(struct tm* out_time) const;
+  uint8_t get_battery_percent() const;
+  bool is_charging() const;
   const std::vector<Notification>& get_notifications() const;
 
  private:

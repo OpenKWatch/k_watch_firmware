@@ -11,3 +11,4 @@ lvgl_add_image(
 )
 
 target_sources(app PRIVATE ${LVGL_IMAGE_SOURCES})
+add_dependencies(app ${LVGL_IMAGE_TARGETS})

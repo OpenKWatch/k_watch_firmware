@@ -116,9 +116,16 @@ function(lvgl_add_image)
         COMMENT "Converting image ${ARG_IMAGE_FILE} to LVGL C source"
         VERBATIM
     )
+
+    # Attach generated image to an explicit target so parent targets can depend
+    # on generation across directory scopes.
+    string(MD5 OUTPUT_HASH "${OUTPUT_FILE}")
+    set(IMAGE_TARGET "lvgl_image_${OUTPUT_BASE}_${OUTPUT_HASH}")
+    add_custom_target(${IMAGE_TARGET} DEPENDS "${OUTPUT_FILE}")
     
     # Add generated file to parent scope sources
     set(LVGL_IMAGE_SOURCES ${LVGL_IMAGE_SOURCES} "${OUTPUT_FILE}" PARENT_SCOPE)
+    set(LVGL_IMAGE_TARGETS ${LVGL_IMAGE_TARGETS} ${IMAGE_TARGET} PARENT_SCOPE)
     
     message(STATUS "LVGL Image: ${ARG_IMAGE_FILE} -> ${OUTPUT_FILE}")
 endfunction()
@@ -172,4 +179,5 @@ function(lvgl_add_images)
     
     # Propagate sources to parent scope
     set(LVGL_IMAGE_SOURCES ${LVGL_IMAGE_SOURCES} PARENT_SCOPE)
+    set(LVGL_IMAGE_TARGETS ${LVGL_IMAGE_TARGETS} PARENT_SCOPE)
 endfunction()
