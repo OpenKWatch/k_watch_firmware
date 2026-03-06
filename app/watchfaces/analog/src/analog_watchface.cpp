@@ -14,7 +14,7 @@ const auto logger = Log::make("AnalogWatchface");
 AnalogWatchface::AnalogWatchface() = default;
 AnalogWatchface::~AnalogWatchface() = default;
 
-void AnalogWatchface::Render(lv_obj_t *root) {
+void AnalogWatchface::Render(lv_obj_t* root) {
   lv_obj_set_scrollbar_mode(root, LV_SCROLLBAR_MODE_OFF);
   lv_obj_clear_flag(root, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_style_pad_all(root, 0, LV_PART_MAIN);
@@ -67,7 +67,7 @@ void AnalogWatchface::UpdateDisplay() {
   }
 
   struct tm timeinfo{};
-  if (!Platfrom::Instance().get_time(&timeinfo)) {
+  if (!Platfrom::Instance().get_current_time(&timeinfo)) {
     logger.warn("Unable to get local time from HAL");
     return;
   }
@@ -103,6 +103,6 @@ void AnalogWatchface::Unload() {
   date_label_ = nullptr;
 }
 
-const char *AnalogWatchface::GetName() const { return "Analog"; }
+const char* AnalogWatchface::GetName() const { return "Analog"; }
 
 REGISTER_WATCHFACE(AnalogWatchface);

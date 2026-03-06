@@ -3,12 +3,14 @@
 #include <array>
 #include <ctime>
 
+#include "watch/hal/platfrom.h"
+
 namespace {
-constexpr std::array<const char *, 12> kMonthNames = {
+constexpr std::array<const char*, 12> kMonthNames = {
     "January", "February", "March",     "April",   "May",      "June",
     "July",    "August",   "September", "October", "November", "December",
 };
-constexpr std::array<const char *, 7> kWeekdayShortNames = {
+constexpr std::array<const char*, 7> kWeekdayShortNames = {
     "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa",
 };
 constexpr std::array<lv_coord_t, 8> kGridColumns = {
@@ -20,8 +22,7 @@ constexpr std::array<lv_coord_t, 2> kWeekdayRows = {
     LV_GRID_TEMPLATE_LAST,
 };
 constexpr std::array<lv_coord_t, 7> kDayRows = {
-    LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),         LV_GRID_FR(1),
-    LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST,
+    LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST,
 };
 
 bool IsLeapYear(int year) { return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0); }
@@ -42,13 +43,16 @@ int FirstWeekdayOfMonth(int year, int month_index) {
   std::mktime(&first_day);
   return first_day.tm_wday;
 }
-} // namespace
+}  // namespace
 
 CalendarActivity::CalendarActivity() : Activity(kActivityId) {}
 
-void CalendarActivity::OnCreateUI(lv_obj_t *root) {
-  std::time_t now = std::time(nullptr);
-  std::tm local_tm = *std::localtime(&now);
+void CalendarActivity::OnCreateUI(lv_obj_t* root) {
+  std::tm local_tm = {};
+  if (!Platfrom::Instance().get_current_time(&local_tm)) {
+    std::time_t now = std::time(nullptr);
+    local_tm = *std::localtime(&now);
+  }
 
   const int year = local_tm.tm_year + 1900;
   const int month_index = local_tm.tm_mon;
@@ -69,30 +73,27 @@ void CalendarActivity::OnCreateUI(lv_obj_t *root) {
   lv_coord_t root_width = lv_obj_get_width(root);
   lv_coord_t root_height = lv_obj_get_height(root);
   if (root_width <= 0 || root_height <= 0) {
-    lv_display_t *display = lv_obj_get_display(root);
+    lv_display_t* display = lv_obj_get_display(root);
     if (display != nullptr) {
       root_width = lv_display_get_horizontal_resolution(display);
       root_height = lv_display_get_vertical_resolution(display);
     }
   }
 
-  const lv_coord_t content_width = LV_MAX(1, root_width - 8);
   const lv_coord_t content_height = LV_MAX(1, root_height - 8);
   const lv_coord_t weekday_gap = 0;
   const lv_coord_t day_gap = 2;
   const lv_coord_t title_height = 24;
   const lv_coord_t weekday_row_height = 20;
-  const lv_coord_t day_grid_height =
-      LV_MAX(14, content_height - title_height - weekday_row_height - 8);
-  const lv_coord_t day_cell_height =
-      LV_MAX(14, (day_grid_height - ((weeks - 1) * day_gap)) / weeks);
+  const lv_coord_t day_grid_height = LV_MAX(14, content_height - title_height - weekday_row_height - 8);
+  const lv_coord_t day_cell_height = LV_MAX(14, (day_grid_height - ((weeks - 1) * day_gap)) / weeks);
 
-  lv_obj_t *title = lv_label_create(root);
+  lv_obj_t* title = lv_label_create(root);
   lv_label_set_text_fmt(title, "%s %d", kMonthNames[month_index], year);
   lv_obj_set_style_text_font(title, LV_FONT_DEFAULT, LV_PART_MAIN);
   lv_obj_set_height(title, title_height);
 
-  lv_obj_t *weekday_row = lv_obj_create(root);
+  lv_obj_t* weekday_row = lv_obj_create(root);
   lv_obj_remove_style_all(weekday_row);
   lv_obj_set_size(weekday_row, lv_pct(100), weekday_row_height);
   lv_obj_set_layout(weekday_row, LV_LAYOUT_GRID);
@@ -100,18 +101,17 @@ void CalendarActivity::OnCreateUI(lv_obj_t *root) {
   lv_obj_set_style_pad_column(weekday_row, weekday_gap, LV_PART_MAIN);
 
   for (size_t i = 0; i < kWeekdayShortNames.size(); ++i) {
-    lv_obj_t *label = lv_label_create(weekday_row);
+    lv_obj_t* label = lv_label_create(weekday_row);
     lv_label_set_text(label, kWeekdayShortNames[i]);
     lv_label_set_long_mode(label, LV_LABEL_LONG_CLIP);
     lv_obj_set_size(label, lv_pct(100), lv_pct(100));
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
     lv_obj_set_style_text_letter_space(label, 0, LV_PART_MAIN);
     lv_obj_set_style_text_color(label, lv_palette_main(LV_PALETTE_GREY), LV_PART_MAIN);
-    lv_obj_set_grid_cell(label, LV_GRID_ALIGN_STRETCH, static_cast<lv_coord_t>(i), 1,
-                         LV_GRID_ALIGN_CENTER, 0, 1);
+    lv_obj_set_grid_cell(label, LV_GRID_ALIGN_STRETCH, static_cast<lv_coord_t>(i), 1, LV_GRID_ALIGN_CENTER, 0, 1);
   }
 
-  lv_obj_t *day_grid = lv_obj_create(root);
+  lv_obj_t* day_grid = lv_obj_create(root);
   lv_obj_remove_style_all(day_grid);
   lv_obj_set_size(day_grid, lv_pct(100), day_grid_height);
   lv_obj_set_layout(day_grid, LV_LAYOUT_GRID);
@@ -124,7 +124,7 @@ void CalendarActivity::OnCreateUI(lv_obj_t *root) {
     const int col = cell_index % 7;
     const int row = cell_index / 7;
 
-    lv_obj_t *cell = lv_obj_create(day_grid);
+    lv_obj_t* cell = lv_obj_create(day_grid);
     lv_obj_set_height(cell, day_cell_height);
     lv_obj_set_grid_cell(cell, LV_GRID_ALIGN_STRETCH, col, 1, LV_GRID_ALIGN_STRETCH, row, 1);
     lv_obj_set_style_radius(cell, 6, LV_PART_MAIN);
@@ -132,7 +132,7 @@ void CalendarActivity::OnCreateUI(lv_obj_t *root) {
     lv_obj_set_style_bg_opa(cell, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_pad_all(cell, 0, LV_PART_MAIN);
 
-    lv_obj_t *day_label = lv_label_create(cell);
+    lv_obj_t* day_label = lv_label_create(cell);
     lv_obj_center(day_label);
     lv_label_set_text_fmt(day_label, "%d", day);
 

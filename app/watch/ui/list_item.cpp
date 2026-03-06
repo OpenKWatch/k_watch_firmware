@@ -2,7 +2,7 @@
 
 #include "watch/ui/color.h"
 
-ListItem::ListItem(lv_obj_t *object) : Component(object) { SetHighlighted(false); }
+ListItem::ListItem(lv_obj_t* object) : Component(object) { SetHighlighted(false); }
 
 void ListItem::SetHighlighted(bool enabled) {
   if (object_ == nullptr) {

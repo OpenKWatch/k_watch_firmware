@@ -19,7 +19,7 @@ DigitalWatchface::~DigitalWatchface() = default;
 
 static const auto logger = Log::make("DigitalWatchface");
 
-void DigitalWatchface::Render(lv_obj_t *root) {
+void DigitalWatchface::Render(lv_obj_t* root) {
   lv_obj_set_style_pad_all(root, 0, LV_PART_MAIN);
   lv_obj_set_style_bg_color(root, lv_color_white(), LV_PART_MAIN);
   lv_obj_set_style_bg_opa(root, LV_OPA_COVER, LV_PART_MAIN);
@@ -41,7 +41,7 @@ void DigitalWatchface::UpdateDisplay() {
   if (!time_label_) return;
 
   struct tm timeinfo{};
-  if (!Platfrom::Instance().get_time(&timeinfo)) {
+  if (!Platfrom::Instance().get_current_time(&timeinfo)) {
     logger.warn("Unable to get local time from HAL");
     return;
   }
@@ -64,6 +64,6 @@ void DigitalWatchface::Unload() {
   date_label_ = nullptr;
 }
 
-const char *DigitalWatchface::GetName() const { return "Digital"; }
+const char* DigitalWatchface::GetName() const { return "Digital"; }
 
 REGISTER_WATCHFACE(DigitalWatchface);

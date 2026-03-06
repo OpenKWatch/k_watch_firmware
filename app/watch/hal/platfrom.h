@@ -1,7 +1,9 @@
 #pragma once
 
+#include <cstdint>
 #include <ctime>
 #include <string>
+#include <vector>
 
 class Platfrom {
  public:
@@ -11,12 +13,20 @@ class Platfrom {
     std::string message;
   };
 
-  static Platfrom &Instance();
+  static Platfrom& Instance();
 
   int init_hal();
-  bool get_time(struct tm *out_time) const;
-  bool get_notifications(Notification *out_notification) const;
+  void process_events();
+  bool get_current_time(struct tm* out_time) const;
+  const std::vector<Notification>& get_notifications() const;
 
  private:
+  bool increment_cached_time_by_minute();
+
   Platfrom() = default;
+
+  struct tm cached_time_ = {};
+  std::vector<Notification> notifications_;
+  uint8_t battery_percent_ = 0;
+  bool is_charging_ = false;
 };

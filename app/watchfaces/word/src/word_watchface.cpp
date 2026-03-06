@@ -9,41 +9,38 @@
 namespace {
 const auto logger = Log::make("WordWatchface");
 
-const char *HourToWord(int hour_24) {
-  static constexpr const char *kHourWords[] = {
-      "twelve", "one",   "two",   "three", "four", "five",
-      "six",    "seven", "eight", "nine",  "ten",  "eleven",
+const char* HourToWord(int hour_24) {
+  static constexpr const char* kHourWords[] = {
+      "twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
   };
 
   const int hour_12 = hour_24 % 12;
   return kHourWords[hour_12];
 }
 
-const char *MinuteToWordUnderTwenty(int minute) {
-  static constexpr const char *kWords[] = {
-      "zero",     "one",     "two",     "three",     "four",     "five",     "six",
-      "seven",    "eight",   "nine",    "ten",       "eleven",   "twelve",   "thirteen",
-      "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+const char* MinuteToWordUnderTwenty(int minute) {
+  static constexpr const char* kWords[] = {
+      "zero", "one",    "two",    "three",    "four",     "five",    "six",     "seven",     "eight",    "nine",
+      "ten",  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
   };
   return kWords[minute];
 }
 
-const char *MinuteTensWord(int minute) {
-  static constexpr const char *kWords[] = {
+const char* MinuteTensWord(int minute) {
+  static constexpr const char* kWords[] = {
       "", "", "twenty", "thirty", "forty", "fifty",
   };
   return kWords[minute / 10];
 }
 
-const char *MinuteOnesWord(int minute) {
-  static constexpr const char *kWords[] = {
+const char* MinuteOnesWord(int minute) {
+  static constexpr const char* kWords[] = {
       "", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
   };
   return kWords[minute % 10];
 }
 
-void MinuteToTwoLines(int minute, char *line_1, size_t line_1_size, char *line_2,
-                      size_t line_2_size) {
+void MinuteToTwoLines(int minute, char* line_1, size_t line_1_size, char* line_2, size_t line_2_size) {
   if (minute < 20) {
     std::snprintf(line_1, line_1_size, "%s", MinuteToWordUnderTwenty(minute));
     std::snprintf(line_2, line_2_size, "");
@@ -53,12 +50,12 @@ void MinuteToTwoLines(int minute, char *line_1, size_t line_1_size, char *line_2
   std::snprintf(line_1, line_1_size, "%s", MinuteTensWord(minute));
   std::snprintf(line_2, line_2_size, "%s", MinuteOnesWord(minute));
 }
-} // namespace
+}  // namespace
 
 WordWatchface::WordWatchface() = default;
 WordWatchface::~WordWatchface() = default;
 
-void WordWatchface::Render(lv_obj_t *root) {
+void WordWatchface::Render(lv_obj_t* root) {
   lv_obj_set_scrollbar_mode(root, LV_SCROLLBAR_MODE_OFF);
   lv_obj_clear_flag(root, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_style_pad_all(root, 0, LV_PART_MAIN);
@@ -89,15 +86,14 @@ void WordWatchface::UpdateDisplay() {
   }
 
   struct tm timeinfo{};
-  if (!Platfrom::Instance().get_time(&timeinfo)) {
+  if (!Platfrom::Instance().get_current_time(&timeinfo)) {
     logger.warn("Unable to get local time from HAL");
     return;
   }
 
   char minute_line_1[16] = {0};
   char minute_line_2[16] = {0};
-  MinuteToTwoLines(timeinfo.tm_min, minute_line_1, sizeof(minute_line_1), minute_line_2,
-                   sizeof(minute_line_2));
+  MinuteToTwoLines(timeinfo.tm_min, minute_line_1, sizeof(minute_line_1), minute_line_2, sizeof(minute_line_2));
 
   lv_label_set_text(hour_label_, HourToWord(timeinfo.tm_hour));
   lv_label_set_text(minute_line_1_label_, minute_line_1);
@@ -112,6 +108,6 @@ void WordWatchface::Unload() {
   minute_line_2_label_ = nullptr;
 }
 
-const char *WordWatchface::GetName() const { return "Word"; }
+const char* WordWatchface::GetName() const { return "Word"; }
 
 REGISTER_WATCHFACE(WordWatchface);

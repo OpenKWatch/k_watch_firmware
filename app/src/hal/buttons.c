@@ -3,8 +3,6 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include "event.h"
-
 LOG_MODULE_REGISTER(buttons);
 
 #define BUTTON_NODE(i) DT_ALIAS(sw##i)
@@ -31,15 +29,12 @@ static const char* button_labels[NUM_BUTTONS] = {
 };
 
 static void button_pressed(const struct device* dev, struct gpio_callback* cb, uint32_t pins) {
+  ARG_UNUSED(dev);
+  ARG_UNUSED(pins);
+
   for (int i = 0; i < NUM_BUTTONS; i++) {
     if (cb == &button_cb_data[i]) {
-      app_event_t event = {
-          .type = APP_EVENT_BUTTON,
-          .value = i,
-          .len = 0,
-      };
       LOG_INF("%s / %d pressed", button_labels[i], i);
-      event_post(&event);
     }
   }
 }

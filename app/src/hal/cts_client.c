@@ -10,7 +10,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include "rtc.h"
+#include "event.h"
 
 LOG_MODULE_REGISTER(app_cts_client);
 
@@ -42,20 +42,32 @@ static bool cts_to_rtc_time(const struct bt_cts_current_time* cts, struct rtc_ti
 }
 
 static void apply_current_time(const struct bt_cts_current_time* current_time) {
-  struct rtc_time rtc;
+  struct rtc_time* rtc = k_malloc(sizeof(*rtc));
+  if (rtc == NULL) {
+    LOG_ERR("Failed to allocate CTS event payload");
+    return;
+  }
 
-  if (!cts_to_rtc_time(current_time, &rtc)) {
+  if (!cts_to_rtc_time(current_time, rtc)) {
     LOG_WRN("CTS time invalid");
+    k_free(rtc);
     return;
   }
 
-  int ret = rtc_time_set(&rtc);
+  app_event_t event = {
+      .type = APP_EVENT_BLE_CTS,
+      .ptr = rtc,
+      .len = sizeof(*rtc),
+  };
+
+  int ret = event_post(&event);
   if (ret < 0) {
-    LOG_ERR("Failed to apply CTS time to RTC: %d", ret);
+    LOG_ERR("Failed to post CTS event: %d", ret);
+    k_free(rtc);
     return;
   }
 
-  LOG_INF("CTS time applied to RTC");
+  LOG_INF("CTS time event posted");
 }
 
 static void notify_current_time_cb(struct bt_cts_client* cts, struct bt_cts_current_time* current_time) {

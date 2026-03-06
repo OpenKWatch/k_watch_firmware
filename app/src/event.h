@@ -5,7 +5,6 @@
 #include <zephyr/kernel.h>
 
 typedef enum {
-  APP_EVENT_BUTTON,
   APP_EVENT_RTC_ALARM,
   APP_EVENT_BLE_ANCS,
   APP_EVENT_BLE_CTS,
