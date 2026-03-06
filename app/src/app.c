@@ -12,6 +12,8 @@
 
 LOG_MODULE_REGISTER(ui_module, LOG_LEVEL_DBG);
 
+LV_FONT_DECLARE(roboto_condensed_14);
+
 #define UI_LCD_WIDTH LCD_DEVICE_WIDTH
 #define UI_LCD_HEIGHT LCD_DEVICE_HEIGHT
 
@@ -70,6 +72,12 @@ int app_init(void) {
   lv_display_set_color_format(disp, LV_COLOR_FORMAT_RGB565);
   lv_display_set_flush_cb(disp, ui_display_flush_cb);
   lv_display_set_buffers(disp, draw_buf_mem, NULL, UI_DRAW_BUF_BYTES, LV_DISPLAY_RENDER_MODE_FULL);
+
+#if LV_USE_THEME_DEFAULT
+  lv_theme_t* theme = lv_theme_default_init(disp, lv_palette_main(LV_PALETTE_BLUE), lv_palette_main(LV_PALETTE_RED),
+                                            false, &roboto_condensed_14);
+  lv_display_set_theme(disp, theme);
+#endif
 
   lv_indev_t* indev = lv_indev_get_next(NULL);
   int indev_count = 0;

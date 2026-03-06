@@ -1,5 +1,7 @@
 #include "noti_component.h"
 
+#include "misc/lv_color.h"
+#include "watch/ui/color.h"
 #include "watch/ui/label.h"
 
 namespace {
@@ -32,8 +34,8 @@ void NotiComponent::set_hightlight(bool enabled) { SetHighlighted(enabled); }
 
 void NotiComponent::SetHighlighted(bool enabled) {
   if (enabled) {
-    lv_obj_set_style_bg_opa(object_, LV_OPA_20, LV_PART_MAIN);
-    lv_obj_set_style_bg_color(object_, lv_palette_main(LV_PALETTE_BLUE), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(object_, LV_OPA_100, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(object_, kBlue, LV_PART_MAIN);
   } else {
     lv_obj_set_style_bg_opa(object_, LV_OPA_TRANSP, LV_PART_MAIN);
   }

@@ -21,13 +21,5 @@ lvgl_add_font(
 	RANGE ${NUMBER_CHAR_RANGE}
 )
 
-lvgl_add_font(
-	FONT_FILE ${CMAKE_CURRENT_SOURCE_DIR}/res/font/Roboto_Condensed-Regular.ttf
-	SIZE 24
-	OUTPUT_NAME roboto_condensed_20
-	BPP 1
-	FORMAT lvgl
-	RANGE ${VI_EN_CHAR_RANGE}
-)
-
 target_sources(app PRIVATE ${LVGL_FONT_SOURCES})
+add_dependencies(app ${LVGL_FONT_TARGETS})

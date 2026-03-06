@@ -122,9 +122,16 @@ function(lvgl_add_font)
         COMMENT "Converting font ${ARG_FONT_FILE} (size ${ARG_SIZE}) to LVGL C source"
         VERBATIM
     )
+
+    # Attach the command to an explicit target so cross-directory target_sources()
+    # users can still depend on generation deterministically.
+    string(MD5 OUTPUT_HASH "${OUTPUT_FILE}")
+    set(FONT_TARGET "lvgl_font_${OUTPUT_BASE}_${OUTPUT_HASH}")
+    add_custom_target(${FONT_TARGET} DEPENDS "${OUTPUT_FILE}")
     
     # Add generated file to parent scope sources
     set(LVGL_FONT_SOURCES ${LVGL_FONT_SOURCES} "${OUTPUT_FILE}" PARENT_SCOPE)
+    set(LVGL_FONT_TARGETS ${LVGL_FONT_TARGETS} ${FONT_TARGET} PARENT_SCOPE)
     
     message(STATUS "LVGL Font: ${ARG_FONT_FILE} (size ${ARG_SIZE}) -> ${OUTPUT_FILE}")
 endfunction()
@@ -194,6 +201,7 @@ function(lvgl_add_fonts)
     
     # Propagate sources to parent scope
     set(LVGL_FONT_SOURCES ${LVGL_FONT_SOURCES} PARENT_SCOPE)
+    set(LVGL_FONT_TARGETS ${LVGL_FONT_TARGETS} PARENT_SCOPE)
 endfunction()
 
 
