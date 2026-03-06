@@ -16,6 +16,7 @@ int main() {
 
   while (true) {
     uint32_t sleep_ms = lv_timer_handler();
+    System::Instance().UpdateAmbientMode();
     if (sleep_ms == LV_NO_TIMER_READY || sleep_ms > 1000U) {
       sleep_ms = 5U;
     }

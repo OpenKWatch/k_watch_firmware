@@ -28,11 +28,17 @@ public:
 
   const std::vector<Application::Factory> &installed_apps() const;
   std::unique_ptr<Application> CreateAppByFlag(uint32_t flag) const;
+  void UpdateAmbientMode();
 
 private:
+  void EnterAmbientMode();
+  void ExitAmbientMode();
+  void ReturnToWatchface();
+
   static System *instance_;
   std::unique_ptr<ActivityManager> activity_manager_;
   std::vector<Application::Factory> installed_apps_;
+  bool is_ambient_mode_ = false;
 };
 
 // C interface for HAL

@@ -86,6 +86,10 @@ static const struct gpio_dt_spec dp_cs = GPIO_DT_SPEC_GET(DP_CS_PIN, gpios);
 static const struct pwm_dt_spec dp_bl = PWM_DT_SPEC_GET(DT_ALIAS(dpbl));
 static const struct spi_dt_spec lcd_spi = SPI_DT_SPEC_GET(LPM_NODE, OPERATION, 0);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int cmlcd_init(void);
 int cmlcd_backlight_set(uint8_t percent);
 void cmlcd_draw_pixel(int16_t x, int16_t y, uint8_t color);
@@ -94,3 +98,7 @@ void cmlcd_clear_display(void);
 void cmlcd_refresh(void);
 void cmlcd_set_blink_mode(uint8_t mode);
 void cmlcd_set_trans_mode(uint8_t mode);
+
+#ifdef __cplusplus
+}
+#endif
