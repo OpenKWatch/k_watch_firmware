@@ -8,6 +8,7 @@ project(hello_world)
 target_include_directories(app PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/../../modules/lib/gui
   ${CMAKE_CURRENT_SOURCE_DIR}/../../modules/lib/gui/lvgl
+  ${CMAKE_CURRENT_SOURCE_DIR}/../drivers/display
   ${CMAKE_CURRENT_SOURCE_DIR}/src
   ${CMAKE_CURRENT_SOURCE_DIR}
   ${ZEPHYR_BASE}/modules/lvgl/include
@@ -32,5 +33,4 @@ target_sources(app PRIVATE
   src/app.c
   src/event.c
   src/lvgl_input_wakeup.c
-  src/driver/LPM013M126A.c
 )

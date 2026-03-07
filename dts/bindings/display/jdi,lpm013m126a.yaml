@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+
+title: JDI LPM013M126A memory LCD controller
+
+description: |
+  Binding for JDI LPM013M126A memory LCD panel.
+  This schema is used by the out-of-tree scaffold display driver.
+
+compatible: "jdi,lpm013m126a"
+
+include: display-controller.yaml

@@ -87,7 +87,7 @@
 	};
 
 	chosen {
-		zephyr,display = &dummy_dc;
+		zephyr,display = &lpm013m126a_display;
 	};
 
 	lv_keypad {
@@ -98,8 +98,8 @@
 		lvgl-codes = <LV_KEY_UP LV_KEY_ENTER LV_KEY_DOWN LV_KEY_ESC>;
 	};
 
-	dummy_dc: dummy_dc {
-		compatible = "zephyr,dummy-dc";
+	lpm013m126a_display: lpm013m126a_display {
+		compatible = "jdi,lpm013m126a";
 		height = <176>;
 		width = <176>;
 	};

@@ -30,3 +30,4 @@ Diagnostics:
     - cppcoreguidelines-pro-bounds-pointer-arithmetic
     - modernize-avoid-c-arrays
     - modernize-use-trailing-return-type
+    - readability-identifier-naming

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig LPM013M126A_JDI
+	bool "JDI LPM013M126A display driver"
+	depends on DISPLAY
+	depends on SPI
+	depends on DT_HAS_JDI_LPM013M126A_ENABLED
+	help
+	  Enable the out-of-tree Zephyr display driver scaffold for the JDI
+	  LPM013M126A panel.
+    default y
