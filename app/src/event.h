@@ -23,5 +23,6 @@ typedef struct {
 
 int event_post(app_event_t* event);
 int event_get(app_event_t* event, k_timeout_t timeout);
+void event_signal_lvgl_activity(void);
 
 #endif /* EVENT_H */

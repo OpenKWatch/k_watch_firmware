@@ -17,4 +17,6 @@ void ListItem::SetHighlighted(bool enabled) {
   } else {
     lv_obj_set_style_bg_opa(object_, LV_OPA_TRANSP, LV_PART_MAIN);
   }
+
+  lv_obj_invalidate(object_);
 }

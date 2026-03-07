@@ -2,7 +2,7 @@
 
 #include "watch/hal/logger.h"
 
-ColumnLayout::ColumnLayout(Component *parent) : Component(lv_obj_create(parent->object())) {
+ColumnLayout::ColumnLayout(Component* parent) : Component(lv_obj_create(parent->object())) {
   lv_obj_set_width(object_, LV_PCT(100));
   lv_obj_set_height(object_, LV_SIZE_CONTENT);
   lv_obj_set_flex_flow(object_, LV_FLEX_FLOW_COLUMN);
@@ -14,7 +14,7 @@ ColumnLayout::ColumnLayout(Component *parent) : Component(lv_obj_create(parent->
   lv_obj_set_style_bg_opa(object_, LV_OPA_TRANSP, LV_PART_MAIN);
 }
 
-void ColumnLayout::EnableKeyNavigation(lv_obj_t *event_source, size_t item_count,
+void ColumnLayout::EnableKeyNavigation(lv_obj_t* event_source, size_t item_count,
                                        OnSelectionChanged on_selection_changed, OnItemSelect on_item_select) {
   const auto logger = Log::make("ColumnLayout");
   item_count_ = item_count;
@@ -35,9 +35,9 @@ void ColumnLayout::EnableKeyNavigation(lv_obj_t *event_source, size_t item_count
   NotifySelectionChanged();
 }
 
-void ColumnLayout::OnKeyEvent(lv_event_t *e) {
+void ColumnLayout::OnKeyEvent(lv_event_t* e) {
   const auto logger = Log::make("ColumnLayout");
-  auto *layout = static_cast<ColumnLayout *>(lv_event_get_user_data(e));
+  auto* layout = static_cast<ColumnLayout*>(lv_event_get_user_data(e));
   if (layout == nullptr) {
     logger.warn("OnKeyEvent: user_data is null");
     return;
@@ -55,20 +55,25 @@ void ColumnLayout::HandleKey(uint32_t key) {
     return;
   }
 
-  logger.debug("HandleKey key=0x%x selected=%u count=%u", key,
-               static_cast<unsigned>(selected_index_),
+  logger.debug("HandleKey key=0x%x selected=%u count=%u", key, static_cast<unsigned>(selected_index_),
                static_cast<unsigned>(item_count_));
+
+  bool selection_changed = false;
 
   switch (key) {
     case LV_KEY_UP:
+    case LV_KEY_LEFT:
+    case LV_KEY_PREV:
       selected_index_ = (selected_index_ == 0) ? item_count_ - 1 : selected_index_ - 1;
       logger.debug("Navigate UP -> selected=%u", static_cast<unsigned>(selected_index_));
-      NotifySelectionChanged();
+      selection_changed = true;
       break;
     case LV_KEY_DOWN:
+    case LV_KEY_RIGHT:
+    case LV_KEY_NEXT:
       selected_index_ = (selected_index_ + 1) % item_count_;
       logger.debug("Navigate DOWN -> selected=%u", static_cast<unsigned>(selected_index_));
-      NotifySelectionChanged();
+      selection_changed = true;
       break;
     case LV_KEY_ENTER:
       logger.debug("ENTER on selected=%u", static_cast<unsigned>(selected_index_));
@@ -80,6 +85,11 @@ void ColumnLayout::HandleKey(uint32_t key) {
       logger.debug("Unhandled key=0x%x", key);
       break;
   }
+
+  if (selection_changed) {
+    NotifySelectionChanged();
+    lv_obj_invalidate(object_);
+  }
 }
 
 void ColumnLayout::NotifySelectionChanged() const {
@@ -88,4 +98,4 @@ void ColumnLayout::NotifySelectionChanged() const {
   }
 }
 
-std::unique_ptr<ColumnLayout> ColumnLayout::Create(Component *parent) { return std::make_unique<ColumnLayout>(parent); }
+std::unique_ptr<ColumnLayout> ColumnLayout::Create(Component* parent) { return std::make_unique<ColumnLayout>(parent); }

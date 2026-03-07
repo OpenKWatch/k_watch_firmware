@@ -1,0 +1,27 @@
+# Copyright 2026
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  KWatch LVGL keypad indev pseudo-device.
+
+  Listens for input events and routes lv_indev_data_t to the keypad lv_indev_t
+  object managed by LVGL.
+
+  The property input-codes sets mapping of input key codes to LVGL keys.
+
+compatible: "kwatch,lvgl-keypad-input"
+
+include: zephyr,lvgl-common-input.yaml
+
+properties:
+  input-codes:
+    type: array
+    required: true
+    description: |
+      Array of input event key codes (INPUT_KEY_* or INPUT_BTN_*).
+
+  lvgl-codes:
+    type: array
+    required: true
+    description: |
+      Array of mapped LVGL keys.

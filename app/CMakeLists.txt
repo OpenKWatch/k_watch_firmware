@@ -31,5 +31,6 @@ target_sources(app PRIVATE
   src/hal/power.c
   src/app.c
   src/event.c
+  src/lvgl_input_wakeup.c
   src/driver/LPM013M126A.c
 )

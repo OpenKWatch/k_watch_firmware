@@ -4,13 +4,13 @@
 
 #include "watch/ui/column_layout.h"
 
-ListScreen::ListScreen(lv_obj_t *parent, std::string title, ComponentBuilder component_builder,
+ListScreen::ListScreen(lv_obj_t* parent, std::string title, ComponentBuilder component_builder,
                        OnItemSelect on_item_select)
     : TitleScreen(parent, std::move(title),
-                  [](Component *root) -> std::unique_ptr<Component> { return ColumnLayout::Create(root); }) {
+                  [](Component* root) -> std::unique_ptr<Component> { return ColumnLayout::Create(root); }) {
   components_ = component_builder(content());
 
-  auto *layout = dynamic_cast<ColumnLayout *>(content());
+  auto* layout = dynamic_cast<ColumnLayout*>(content());
   if (layout == nullptr) {
     return;
   }
@@ -31,5 +31,8 @@ void ListScreen::UpdateSelection(size_t selected_index) {
 
   if (selected_index < components_.size()) {
     lv_obj_scroll_to_view(components_[selected_index]->object(), LV_ANIM_OFF);
+    lv_obj_invalidate(components_[selected_index]->object());
   }
+
+  lv_obj_invalidate(content()->object());
 }

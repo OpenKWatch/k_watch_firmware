@@ -1,0 +1,26 @@
+# Copyright (c) 2026
+# SPDX-License-Identifier: Apache-2.0
+
+menu "KWatch LVGL Input"
+
+config KWATCH_LVGL_INPUT
+	bool "KWatch LVGL input drivers"
+	depends on LVGL && INPUT
+	default y
+
+config KWATCH_LVGL_KEYPAD_INPUT
+	bool "KWatch LVGL keypad input"
+	depends on KWATCH_LVGL_INPUT
+	default y
+
+config KWATCH_LVGL_KEYPAD_INPUT_MSGQ_COUNT
+	int "Keypad queue message count"
+	depends on KWATCH_LVGL_KEYPAD_INPUT
+	default 8
+
+config KWATCH_LVGL_INPUT_INIT_PRIORITY
+	int
+	depends on KWATCH_LVGL_KEYPAD_INPUT
+	default 91
+
+endmenu

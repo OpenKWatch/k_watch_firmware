@@ -76,8 +76,7 @@ int Platfrom::init_hal() {
 }
 
 void Platfrom::process_events(uint32_t timeout_ms) {
-  app_event_t event = {};
-  while (event_get(&event, K_MSEC(timeout_ms)) == 0) {
+  auto handle_event = [this](const app_event_t& event) {
     switch (event.type) {
       case APP_EVENT_RTC_ALARM:
         if (!increment_cached_time_by_minute()) {
@@ -131,7 +130,16 @@ void Platfrom::process_events(uint32_t timeout_ms) {
         logger.warn("Unhandled event type: %u", event.type);
         break;
     }
+  };
+
+  app_event_t event = {};
+  if (event_get(&event, K_MSEC(timeout_ms)) != 0) {
+    return;
   }
+
+  do {
+    handle_event(event);
+  } while (event_get(&event, K_NO_WAIT) == 0);
 }
 
 bool Platfrom::get_current_time(struct tm* out_time) const {

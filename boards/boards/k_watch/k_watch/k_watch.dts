@@ -92,7 +92,7 @@
 
 	lv_keypad {
 		status = "okay";
-		compatible = "zephyr,lvgl-keypad-input";
+		compatible = "kwatch,lvgl-keypad-input";
 		input = <&buttons>;
 		input-codes = <INPUT_KEY_UP INPUT_KEY_ENTER INPUT_KEY_DOWN INPUT_KEY_ESC>;
 		lvgl-codes = <LV_KEY_UP LV_KEY_ENTER LV_KEY_DOWN LV_KEY_ESC>;
